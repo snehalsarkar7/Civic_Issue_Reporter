@@ -8,37 +8,36 @@ A production-quality **Civic Issue Reporter** mobile application built with **Fl
 
 ## 📥 Direct Download Options
 
-Click below to download the application directly to your device:
+Click the button below to download and install the APK directly on your Android device:
 
 <div align="center">
 
-[![Direct Download Android APK](https://img.shields.io/badge/⚡_Direct_Download-Android_APK_(v1.0.0)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-Android.apk)
+[![Direct Download Android APK](https://img.shields.io/badge/⚡_Direct_Download-Android_APK_(v1.0.0)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/raw/main/releases/app-release.apk)
 &nbsp;&nbsp;
-[![Direct Download iOS Payload](https://img.shields.io/badge/⚡_Direct_Download-iOS_Payload_(v1.0.0)-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-iOS-Payload.zip)
+[![View Releases Page](https://img.shields.io/badge/🚀_View-GitHub_Releases-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases)
 
 </div>
 
 ### 📦 Quick Download Links Table
 
-| Platform | Package | Direct Download Link | Description |
+| Platform | Format | Direct Download Link | Description |
 | :--- | :---: | :---: | :--- |
-| **Android** | `.apk` | [⬇️ **Download Android APK**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-Android.apk) | Direct installer for any Android phone (Android 8.0+) |
-| **Android** | `.aab` | [⬇️ **Download Android AppBundle**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-Android.aab) | For Google Play Store submission |
-| **iOS** | `.zip` | [⬇️ **Download iOS Payload**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-iOS-Payload.zip) | iOS Runner payload for testing & deployment |
-| **All Releases** | Assets | [🚀 **View Latest Release Page**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/latest) | Full release notes, changelog & assets |
+| **Android** | `.apk` (Direct) | [⬇️ **Download Android APK (Direct Link)**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/raw/main/releases/app-release.apk) | Direct installer for any Android phone (Android 8.0+) |
+| **Android** | `.apk` (Mirror) | [🌐 **Download Mirror (Raw Git Link)**](https://raw.githubusercontent.com/snehalsarkar7/Civic_Issue_Reporter/main/releases/app-release.apk) | Fast direct raw download mirror |
+| **GitHub Releases** | All Assets | [🚀 **View GitHub Releases Page**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases) | Full release notes & changelog |
 
 ---
 
 ### 📲 Quick Installation Instructions
 
 #### For Android (.apk):
-1. Tap [**Download Android APK**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-Android.apk) on your mobile browser.
-2. Once downloaded, tap the file in your notification bar or downloads folder.
-3. Tap **Install** (if prompted, enable *"Install from this source"* in browser settings).
+1. Tap [**Download Android APK**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/raw/main/releases/app-release.apk) on your mobile browser.
+2. Once downloaded, open the file from your notifications or Downloads folder.
+3. Tap **Install** (if prompted by Android, allow *"Install from this source"*).
 4. Launch and start reporting civic issues!
 
 #### For iOS:
-1. Download the [**iOS Payload (.zip)**](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/download/v1.0.0/Civic-Issue-Reporter-iOS-Payload.zip) or clone and run:
+1. Clone the repository and run on your connected iPhone:
    ```bash
    flutter run --release
    ```
