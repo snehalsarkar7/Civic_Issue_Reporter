@@ -1,0 +1,153 @@
+name: Build & Release Civic Issue Reporter
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: 🤖 Build Android APK & AppBundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ☕ Set up Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: 🐦 Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: 📦 Install Flutter dependencies
+        run: flutter pub get
+
+      - name: 🧪 Run Unit & Widget Tests
+        run: flutter test
+
+      - name: 🔨 Build Android Release APK
+        run: flutter build apk --release
+
+      - name: 📦 Rename APK for Release
+        run: |
+          mkdir -p release_artifacts
+          cp build/app/outputs/flutter-apk/app-release.apk release_artifacts/Civic-Issue-Reporter-Android.apk
+
+      - name: 🔨 Build Android App Bundle (AAB)
+        run: flutter build appbundle --release
+
+      - name: 📦 Copy App Bundle
+        run: |
+          cp build/app/outputs/bundle/release/app-release.aab release_artifacts/Civic-Issue-Reporter-Android.aab
+
+      - name: 📤 Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: civic-issue-reporter-android
+          path: release_artifacts/*
+
+  build-ios:
+    name: 🍎 Build iOS Release
+    runs-on: macos-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐦 Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: 📦 Install Flutter dependencies
+        run: flutter pub get
+
+      - name: 🧪 Run Unit & Widget Tests
+        run: flutter test
+
+      - name: 🔨 Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: 📦 Package iOS Payload as ZIP
+        run: |
+          mkdir -p release_artifacts/Payload
+          cp -r build/ios/iphoneos/Runner.app release_artifacts/Payload/
+          cd release_artifacts && zip -r Civic-Issue-Reporter-iOS-Payload.zip Payload
+          rm -rf Payload
+
+      - name: 📤 Upload iOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: civic-issue-reporter-ios
+          path: release_artifacts/Civic-Issue-Reporter-iOS-Payload.zip
+
+  create-release:
+    name: 🚀 Create GitHub Release
+    needs: [build-android, build-ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 📥 Download Android Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: civic-issue-reporter-android
+          path: all_artifacts
+
+      - name: 📥 Download iOS Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: civic-issue-reporter-ios
+          path: all_artifacts
+
+      - name: 🏷️ Generate Release Tag
+        id: tag
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "TAG_NAME=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG_NAME=v1.0.0-${{ github.run_number }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 🚀 Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.TAG_NAME }}
+          name: "Civic Issue Reporter ${{ steps.tag.outputs.TAG_NAME }}"
+          body: |
+            ## 🏛️ Civic Issue Reporter — Release ${{ steps.tag.outputs.TAG_NAME }}
+            
+            Production-ready civic issue reporting mobile application for Android & iOS.
+            
+            ### 📥 Download Assets
+            - **Android APK**: Download [`Civic-Issue-Reporter-Android.apk`](https://github.com/${{ github.repository }}/releases/download/${{ steps.tag.outputs.TAG_NAME }}/Civic-Issue-Reporter-Android.apk) to install directly on any Android device.
+            - **Android App Bundle**: Download [`Civic-Issue-Reporter-Android.aab`](https://github.com/${{ github.repository }}/releases/download/${{ steps.tag.outputs.TAG_NAME }}/Civic-Issue-Reporter-Android.aab) for Google Play Store publishing.
+            - **iOS Payload**: Download [`Civic-Issue-Reporter-iOS-Payload.zip`](https://github.com/${{ github.repository }}/releases/download/${{ steps.tag.outputs.TAG_NAME }}/Civic-Issue-Reporter-iOS-Payload.zip) for iOS deployment and testing.
+            
+            ### 📱 What's Inside
+            - 📸 Native Camera & Multi-Photo Evidence Capture (up to 5 photos)
+            - 📍 GPS Geolocation & Street Address Resolution
+            - 💾 100% Offline Local Hive Database
+            - 🗺️ Interactive Maps & Community Dashboard
+            - 🎨 Fluid Material 3 Light/Dark Theme
+          files: |
+            all_artifacts/*
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

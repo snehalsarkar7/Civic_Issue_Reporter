@@ -6,6 +6,30 @@ A production-quality **Civic Issue Reporter** mobile application built with **Fl
 
 ---
 
+## 📥 Download & Install Application
+
+Get the latest pre-built binaries directly from GitHub Releases:
+
+[![Latest GitHub Release](https://img.shields.io/github/v/release/snehalsarkar7/Civic_Issue_Reporter?color=blue&label=Latest%20Release)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases/latest)
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases)
+[![Download iOS Build](https://img.shields.io/badge/Download-iOS%20Payload-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases)
+
+### 🤖 Android Installation (APK)
+1. Head over to the **[GitHub Releases Page](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases)**.
+2. Under the latest release **Assets**, download `Civic-Issue-Reporter-Android.apk`.
+3. Open the downloaded `.apk` file on your Android phone (allow "Install from unknown sources" if prompted) and tap **Install**.
+4. The app is ready to launch!
+
+### 🍎 iOS Installation
+1. Go to the **[GitHub Releases Page](https://github.com/snehalsarkar7/Civic_Issue_Reporter/releases)** and download `Civic-Issue-Reporter-iOS-Payload.zip`.
+2. For local physical device deployment, connect your iPhone and run:
+   ```bash
+   flutter run --release -d <YOUR_IPHONE_DEVICE_ID>
+   ```
+   Or archive with Xcode using your Apple Developer signing profile.
+
+---
+
 ## 📱 Features
 
 - **⚡ Fast 5-Step Report Wizard**:
