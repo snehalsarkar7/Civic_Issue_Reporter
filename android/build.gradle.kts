@@ -23,7 +23,7 @@ subprojects {
     configurations.all {
         resolutionStrategy.eachDependency {
             if (requested.group == "org.jetbrains.kotlin") {
-                useVersion("2.1.10")
+                useVersion("2.4.0")
             }
             if (requested.group == "com.google.maps.android" && requested.name == "android-maps-utils") {
                 useVersion("4.0.0")

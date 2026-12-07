@@ -5,6 +5,12 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../firebase/firebase_bootstrap.dart';
 import '../preferences/preferences_service.dart';
 
+const _googleServerClientId = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue:
+      '475925685675-ro6oggoqcedpkh216k1q9btl0s6ncu2g.apps.googleusercontent.com',
+);
+
 /// Unified signed-in user model supporting Firebase Google Auth and Demo mode.
 class AuthUser {
   final String uid;
@@ -34,12 +40,12 @@ class AuthUser {
   }
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'displayName': displayName,
-        'email': email,
-        'photoUrl': photoUrl,
-        'isDemo': isDemo,
-      };
+    'uid': uid,
+    'displayName': displayName,
+    'email': email,
+    'photoUrl': photoUrl,
+    'isDemo': isDemo,
+  };
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     return AuthUser(
@@ -103,7 +109,17 @@ class AuthService {
 
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized) return;
-    await GoogleSignIn.instance.initialize();
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        _googleServerClientId.isEmpty) {
+      throw const FirebaseNotConfiguredException(
+        'Google Sign-In on Android needs the Web OAuth client ID. Enable Google sign-in in Firebase Authentication, add the Android SHA-1/SHA-256 fingerprints, then run with --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>.',
+      );
+    }
+    await GoogleSignIn.instance.initialize(
+      serverClientId: _googleServerClientId.isEmpty
+          ? null
+          : _googleServerClientId,
+    );
     _googleSignInInitialized = true;
   }
 
@@ -136,9 +152,8 @@ class AuthService {
       scopeHint: const ['email', 'profile'],
     );
     final idToken = googleAccount.authentication.idToken;
-    final authz = await googleAccount.authorizationClient.authorizationForScopes(
-      const ['email', 'profile'],
-    );
+    final authz = await googleAccount.authorizationClient
+        .authorizationForScopes(const ['email', 'profile']);
 
     final credential = GoogleAuthProvider.credential(
       idToken: idToken,
