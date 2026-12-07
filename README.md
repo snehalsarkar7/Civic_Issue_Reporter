@@ -52,10 +52,11 @@ Click the button below to download and install the APK directly on your Android 
   3. **Location Pinning**: Automatic device GPS location fetching with fallback coordinates and reverse geocoded street-level addresses.
   4. **Description**: Detailed context with minimum length enforcement and character counters.
   5. **Review & Submit**: Full verification preview before permanent local persistence.
-- **💾 Offline-First Local Storage**:
-  - Reports stored in high-performance **Hive NoSQL database**.
+- **💾 Offline-First Report Storage**:
+   - Reports are stored locally in the **Hive NoSQL database** first.
+   - When Firebase is configured, reports also synchronize with **Cloud Firestore**; local data remains available if cloud access is unavailable.
   - Photo files are permanently copied to local app storage (`civic_reports/{reportId}/photo_xxx.jpg`).
-  - Works 100% offline without requiring any cloud server or login.
+- **🔐 Google Sign-In**: Firebase Authentication sign-in on supported platforms, with a local Demo Mode fallback when Firebase is not configured.
 - **📍 Interactive Maps**: Google Map visualization of all community reports with category markers and modal preview sheets.
 - **📊 Real-time Dashboard & Statistics**: Live tracking of submitted, in-progress, and resolved issues.
 - **🔍 Search, Filter & Sort**: Fast full-text search by ID, category, description, and area; filter chips by status; sort by newest/oldest/status.
@@ -78,11 +79,13 @@ lib/
 │   └── utils/               # IdGenerator (CIV-YYYY-XXXXXX), DateFormatter
 ├── data/
 │   ├── models/              # Model serialization & mapping
-│   └── repositories/        # LocalReportRepository (Hive NoSQL implementation)
+│   └── repositories/        # LocalReportRepository (Hive) & HybridReportRepository (Firestore sync)
 ├── domain/
 │   ├── entities/            # CivicReport, CivicCategory, ReportStatus, StatusUpdate
 │   └── repositories/        # Abstract ReportRepository contract
 ├── services/
+│   ├── auth/                # Firebase Authentication & Google Sign-In, plus Demo Mode
+│   ├── firebase/            # Safe Firebase initialization and offline fallback
 │   ├── camera/              # CameraService (Camera & Multi-image picker)
 │   ├── location/            # LocationService (GPS & Reverse Geocoding)
 │   ├── preferences/         # PreferencesService (Theme & settings persistence)
@@ -100,8 +103,10 @@ lib/
 │   │   ├── map/             # Fullscreen map with category markers
 │   │   └── profile/         # Citizen profile, storage manager, demo tools
 │   └── widgets/             # Reusable UI components (StatCard, ReportCard, StatusBadge, etc.)
-└── main.dart                # Application entry point & Riverpod Scope
+└── main.dart                # Application entry point, Firebase bootstrap & Riverpod Scope
 ```
+
+Reports use `HybridReportRepository`: Hive is the local data store, and Cloud Firestore synchronization is enabled when Firebase initializes successfully.
 
 ---
 
@@ -109,8 +114,8 @@ lib/
 
 ### 1. Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (version 3.24.0 or higher)
-- [Dart SDK](https://dart.dev/get-dart) (version 3.5.0 or higher)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (version 3.35.6 or compatible)
+- Dart SDK 3.9.2 or compatible (as constrained by `pubspec.yaml`)
 - Android Studio / Xcode for device simulation and builds
 
 ### 2. Install Dependencies
@@ -125,6 +130,24 @@ flutter pub get
 # Run on connected Android or iOS device
 flutter run
 ```
+
+### Firebase and Google Sign-In
+
+Android Firebase configuration is included in `android/app/google-services.json`, and Android/Web Firebase options are defined in `lib/firebase_options.dart`. To use Google Sign-In and cloud report synchronization:
+
+1. In the Firebase Console for your project, enable **Google** under Authentication sign-in providers and create or select a Cloud Firestore database.
+2. Register the Android app with application ID `com.civictech.reporter.civic_issue_reporter`.
+3. Add the SHA-1 and SHA-256 fingerprints for each signing key used to build the app (including debug and release keys) in Firebase project settings, then download the refreshed `google-services.json` into `android/app/`.
+4. Android sign-in uses the Web OAuth client ID from the Firebase configuration. The current value is the default in `lib/services/auth/auth_service.dart`; to override it for another Firebase project, run:
+   ```bash
+   flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
+   ```
+
+Without valid Firebase options, the app continues in Demo Mode and stores reports locally. Other platforms need their own Firebase app registrations and generated options; run `flutterfire configure` after setting them up.
+
+### Android Build Toolchain
+
+The Android project is configured for Android Gradle Plugin 8.9.1, Gradle 8.12, Kotlin 2.4.0, and Java/Kotlin JVM target 11. Keep Kotlin plugin and dependency versions aligned if changing the toolchain.
 
 ---
 
@@ -225,25 +248,9 @@ flutter build ios --release
 
 ---
 
-## ☁️ Future Cloud Backend / Firebase Migration
+## ☁️ Firebase Data Behavior
 
-Because the app is built on clean architecture, integrating Firebase or a REST backend requires **zero changes to the UI layer**:
-
-1. Create `lib/data/repositories/firebase_report_repository.dart` implementing `ReportRepository`:
-   ```dart
-   class FirebaseReportRepository implements ReportRepository {
-     final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-     final FirebaseStorage _storage = FirebaseStorage.instance;
-     // Implement getReports(), createReport(), watchReports(), etc.
-   }
-   ```
-2. In `lib/presentation/controllers/providers.dart`, swap `reportRepositoryProvider` with `FirebaseReportRepository`:
-   ```dart
-   final reportRepositoryProvider = Provider<ReportRepository>((ref) {
-     return FirebaseReportRepository();
-   });
-   ```
-3. All screens, controllers, widgets, filters, and timelines will immediately work with Firebase without changing a single UI file.
+The app uses Firebase Authentication for Google sign-in and Cloud Firestore for optional report synchronization. Reports are written to Hive first; Firestore reads and writes are attempted when Firebase is initialized, with local Hive data used as a fallback when cloud access fails. Photos remain in local app storage and are not uploaded by the current repository implementation. Configure Firestore security rules before opening a database to users.
 
 ---
 
