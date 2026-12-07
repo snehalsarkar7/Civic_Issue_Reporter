@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "civic-issue-reporter-2026",
+          "appId": "1:475925685675:android:d7c09934b0777187765eee",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "civic-issue-reporter-2026",
+          "configurations": {
+            "android": "1:475925685675:android:d7c09934b0777187765eee",
+            "web": "1:475925685675:web:e30291de17ed7376765eee"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

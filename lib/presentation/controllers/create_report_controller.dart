@@ -4,9 +4,11 @@ import '../../domain/entities/civic_category.dart';
 import '../../domain/entities/civic_report.dart';
 import '../../domain/entities/report_status.dart';
 import '../../domain/entities/status_update.dart';
+import '../../services/auth/auth_service.dart';
 import '../../services/camera/camera_service.dart';
 import '../../services/location/location_service.dart';
 import '../../services/storage/storage_service.dart';
+import 'auth_controller.dart';
 import 'providers.dart';
 
 /// Form state for the 5-step report creation process.
@@ -106,12 +108,14 @@ final createReportControllerProvider =
   final locationService = ref.watch(locationServiceProvider);
   final storageService = ref.watch(storageServiceProvider);
   final repository = ref.watch(reportRepositoryProvider);
+  final authUser = ref.watch(authControllerProvider).user;
 
   return CreateReportController(
     cameraService: cameraService,
     locationService: locationService,
     storageService: storageService,
     repository: repository,
+    reporter: authUser,
   );
 });
 
@@ -120,16 +124,19 @@ class CreateReportController extends StateNotifier<CreateReportState> {
   final LocationService _locationService;
   final StorageService _storageService;
   final dynamic _repository;
+  final AuthUser? _reporter;
 
   CreateReportController({
     required CameraService cameraService,
     required LocationService locationService,
     required StorageService storageService,
     required dynamic repository,
+    AuthUser? reporter,
   })  : _cameraService = cameraService,
         _locationService = locationService,
         _storageService = storageService,
         _repository = repository,
+        _reporter = reporter,
         super(const CreateReportState()) {
     // Automatically initialize location fetch in background
     fetchCurrentLocation();
@@ -281,6 +288,9 @@ class CreateReportController extends StateNotifier<CreateReportState> {
         status: ReportStatus.submitted,
         createdAt: now,
         updatedAt: now,
+        reporterId: _reporter?.uid,
+        reporterName: _reporter?.displayName,
+        reporterEmail: _reporter?.email,
         statusHistory: [
           StatusUpdate(
             status: ReportStatus.submitted,

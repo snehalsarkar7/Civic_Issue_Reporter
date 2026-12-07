@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/seed/seed_data_service.dart';
 import '../../domain/repositories/report_repository.dart';
+import '../../services/auth/auth_service.dart';
 import '../../services/camera/camera_service.dart';
 import '../../services/location/location_service.dart';
 import '../../services/preferences/preferences_service.dart';
@@ -22,6 +23,12 @@ final locationServiceProvider = Provider<LocationService>((ref) {
 // Preferences Provider (Overridden in main.dart after init)
 final preferencesServiceProvider = Provider<PreferencesService>((ref) {
   throw UnimplementedError('preferencesServiceProvider not initialized');
+});
+
+// Auth Service Provider
+final authServiceProvider = Provider<AuthService>((ref) {
+  final preferences = ref.watch(preferencesServiceProvider);
+  return AuthService(preferences);
 });
 
 // Repository Provider (Overridden in main.dart after Hive init)

@@ -17,6 +17,9 @@ class CivicReport {
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<StatusUpdate> statusHistory;
+  final String? reporterId;
+  final String? reporterName;
+  final String? reporterEmail;
 
   const CivicReport({
     required this.id,
@@ -32,6 +35,9 @@ class CivicReport {
     required this.createdAt,
     required this.updatedAt,
     required this.statusHistory,
+    this.reporterId,
+    this.reporterName,
+    this.reporterEmail,
   });
 
   /// Check if the report has any attached photos
@@ -54,6 +60,9 @@ class CivicReport {
     DateTime? createdAt,
     DateTime? updatedAt,
     List<StatusUpdate>? statusHistory,
+    String? reporterId,
+    String? reporterName,
+    String? reporterEmail,
   }) {
     return CivicReport(
       id: id ?? this.id,
@@ -69,6 +78,9 @@ class CivicReport {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       statusHistory: statusHistory ?? this.statusHistory,
+      reporterId: reporterId ?? this.reporterId,
+      reporterName: reporterName ?? this.reporterName,
+      reporterEmail: reporterEmail ?? this.reporterEmail,
     );
   }
 
@@ -87,6 +99,9 @@ class CivicReport {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       'statusHistory': statusHistory.map((x) => x.toJson()).toList(),
+      if (reporterId != null) 'reporterId': reporterId,
+      if (reporterName != null) 'reporterName': reporterName,
+      if (reporterEmail != null) 'reporterEmail': reporterEmail,
     };
   }
 
@@ -112,6 +127,9 @@ class CivicReport {
               ?.map((x) => StatusUpdate.fromJson(Map<String, dynamic>.from(x as Map)))
               .toList() ??
           [],
+      reporterId: map['reporterId'] as String?,
+      reporterName: map['reporterName'] as String?,
+      reporterEmail: map['reporterEmail'] as String?,
     );
   }
 }

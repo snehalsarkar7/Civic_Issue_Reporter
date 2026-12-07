@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../controllers/auth_controller.dart';
+import '../auth/login_screen.dart';
 import '../main_shell/main_shell_screen.dart';
 
 /// Branded animated splash screen with civic pin logo and tagline.
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
@@ -34,13 +37,15 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Transition to main shell after delay
+    // Transition to main shell (if signed in) or Google login page after delay
     Future.delayed(const Duration(milliseconds: 2200), () {
       if (mounted) {
+        final isSignedIn = ref.read(authControllerProvider).isAuthenticated;
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 600),
-            pageBuilder: (_, __, ___) => const MainShellScreen(),
+            pageBuilder: (_, __, ___) =>
+                isSignedIn ? const MainShellScreen() : const LoginScreen(),
             transitionsBuilder: (_, animation, __, child) {
               return FadeTransition(opacity: animation, child: child);
             },

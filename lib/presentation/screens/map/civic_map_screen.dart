@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/maps_availability.dart';
 import '../../../domain/entities/civic_category.dart';
 import '../../../domain/entities/civic_report.dart';
 import '../../controllers/providers.dart';
@@ -40,6 +41,10 @@ class _CivicMapScreenState extends ConsumerState<CivicMapScreen> {
               final displayedReports = _selectedCategory == null
                   ? reports
                   : reports.where((r) => r.category == _selectedCategory).toList();
+
+              if (!isGoogleMapsJsAvailable()) {
+                return _buildFallbackMap(context, displayedReports);
+              }
 
               final markers = _createMarkers(context, displayedReports);
 
@@ -368,8 +373,71 @@ class _CivicMapScreenState extends ConsumerState<CivicMapScreen> {
   }
 
   Widget _buildFallbackMap(BuildContext context, List<CivicReport> reports) {
-    return const Center(
-      child: Text('Map loading...'),
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 130, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.map_outlined, color: AppColors.primary),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Interactive Google Map on Web requires a Maps JS API key in web/index.html. Showing pinned issue locations below:',
+                      style: TextStyle(fontSize: 12.5, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView.separated(
+                itemCount: reports.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (ctx, index) {
+                  final report = reports[index];
+                  return Card(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: report.category.color.withValues(alpha: 0.15),
+                        child: Icon(report.category.icon, color: report.category.color, size: 20),
+                      ),
+                      title: Text(
+                        report.title,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        '${report.address} (${report.latitude.toStringAsFixed(4)}, ${report.longitude.toStringAsFixed(4)})',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: StatusBadge(status: report.status, isCompact: true),
+                      onTap: () => _openReportPreviewSheet(context, report),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../services/firebase/firebase_bootstrap.dart';
+import '../../controllers/auth_controller.dart';
 import '../../controllers/providers.dart';
 import '../../controllers/reports_controller.dart';
 import '../../controllers/stats_provider.dart';
 import '../../controllers/theme_controller.dart';
 import '../../widgets/stat_card.dart';
+import '../auth/login_screen.dart';
 
 /// Citizen Profile and Settings Screen with storage manager and demo tools.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -39,11 +42,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final stats = ref.watch(civicStatsProvider);
+    final authState = ref.watch(authControllerProvider);
+    final user = authState.user;
     final themeMode = ref.watch(themeControllerProvider);
     final themeNotifier = ref.read(themeControllerProvider.notifier);
     final reportsController = ref.read(reportsControllerProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isFirebaseReady = FirebaseBootstrap.isInitialized;
 
     return Scaffold(
       appBar: AppBar(
@@ -85,54 +91,106 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 36,
-                      color: AppColors.primary,
-                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
+                        ? Image.network(
+                            user.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.person_rounded,
+                              size: 36,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.person_rounded,
+                            size: 36,
+                            color: AppColors.primary,
+                          ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Text(
-                              'Citizen User',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                            Flexible(
+                              child: Text(
+                                user?.displayName ?? 'Citizen User',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 6),
-                            Icon(Icons.verified_rounded, size: 16, color: Colors.amberAccent),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.verified_rounded, size: 16, color: Colors.amberAccent),
                           ],
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Local Resident & Verified Reporter',
-                          style: TextStyle(
+                        Text(
+                          (user?.email.isNotEmpty ?? false)
+                              ? user!.email
+                              : 'Local Resident & Verified Reporter',
+                          style: const TextStyle(
                             fontSize: 12.5,
                             color: Colors.white70,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'Offline Device Profile',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                isFirebaseReady && !(user?.isDemo ?? true)
+                                    ? 'Google Firebase Connected'
+                                    : (user?.isDemo ?? false)
+                                        ? 'Demo Google Profile'
+                                        : 'Offline Device Profile',
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                          ),
+                            const Spacer(),
+                            TextButton.icon(
+                              onPressed: () async {
+                                await ref.read(authControllerProvider.notifier).signOut();
+                                if (context.mounted) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                                    (route) => false,
+                                  );
+                                }
+                              },
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                backgroundColor: Colors.white.withValues(alpha: 0.16),
+                              ),
+                              icon: Icon(
+                                user != null ? Icons.logout_rounded : Icons.login_rounded,
+                                size: 14,
+                              ),
+                              label: Text(
+                                user != null ? 'Sign Out' : 'Sign In',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

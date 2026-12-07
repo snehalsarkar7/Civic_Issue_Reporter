@@ -6,6 +6,7 @@ class PreferencesService {
   static const String _keyThemeMode = 'app_theme_mode';
   static const String _keyLocationAssistance = 'location_assistance_enabled';
   static const String _keyNotifications = 'local_notifications_enabled';
+  static const String _keyDemoUser = 'demo_google_user_json';
 
   final SharedPreferences _prefs;
 
@@ -45,5 +46,15 @@ class PreferencesService {
 
   Future<void> setNotificationsEnabled(bool enabled) async {
     await _prefs.setBool(_keyNotifications, enabled);
+  }
+
+  String? getDemoUserJson() => _prefs.getString(_keyDemoUser);
+
+  Future<void> setDemoUserJson(String? json) async {
+    if (json == null) {
+      await _prefs.remove(_keyDemoUser);
+    } else {
+      await _prefs.setString(_keyDemoUser, json);
+    }
   }
 }
